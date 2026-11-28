@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');const {parse}=require('../public/voice-order.js');
+const menu=[{id:'l',name:'Caffè Latte',category:'Hot'},{id:'i',name:'Iced Caffè Latte',category:'Cold'},{id:'e',name:'Espresso',category:'Hot'},{id:'v',name:'Vanilla Latte',category:'Hot'}];const extras=[{id:'vanilla_syrup'},{id:'whipped_cream'}];const p=(s,c=menu[0])=>parse(s,menu,c,extras);
+let r=p('Grande iced latte with two extra shots and vanilla syrup');assert.equal(r.menu.id,'i');assert.equal(r.options.size,'Grande');assert.equal(r.options.shots,2);assert.equal(r.extras.vanilla_syrup,true);assert.deepEqual(r.errors,[]);
+r=p('Add an espresso shot');assert.equal(r.menu,undefined);assert.equal(r.options.shots,1);assert.equal(r.relativeShots,true);
+r=p('Add two extra shots');assert.equal(r.relativeShots,true);assert.equal(r.options.shots,2);
+r=p('No extra shots');assert.equal(r.options.shots,0);
+r=p('Make it iced');assert.equal(r.menu.id,'i');
+r=p('Add oat milk and less sugar');assert.equal(r.options.milk,'oat');assert.equal(r.options.sweet,'Less');
+r=p('No whipped cream');assert.equal(r.extras.whipped_cream,false);
+r=p('아이스 라떼 그란데 샷 두 번 추가 바닐라 시럽');assert.equal(r.menu.id,'i');assert.equal(r.options.shots,2);assert.equal(r.extras.vanilla_syrup,true);
+r=p('Add caramel drizzle');assert.ok(r.errors.length);
+r=p('two lattes');assert.ok(r.errors.length);
+r=p('Vanilla latte');assert.equal(r.menu.id,'v');
+console.log('11 voice parser cases passed');
